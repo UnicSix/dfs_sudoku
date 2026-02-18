@@ -13,7 +13,7 @@ num_pos: [81]ry.Vector2
 num_cstr_arr :: []cstring{"", "1", "2", "3", "4", "5", "6", "7", "8", "9"}
 width := cast(f32)window_x / 9
 height := cast(f32)window_y / 9
-refresh_rate: f32 = 0.3
+refresh_rate: f32 = 0.0
 
 line :: struct {
     start: ry.Vector2,
@@ -38,7 +38,7 @@ game :: proc() {
     num_pos = gen_num_pos()
     board: [81]int = index_to_grid_id
 
-    pz: [81]int = puzzle1
+    pz: [81]int = puzzle4
     tp_ans: [81]int
     ans: stack = {
         data = pz,
