@@ -1,7 +1,19 @@
-package sodoku
+package sudoku
 
 import "core:os"
 import "core:fmt"
+
+puzzle1: [81]int = {
+	0, 2, 0, 0, 0, 9, 6, 0, 0,
+	5, 8, 0, 0, 6, 2, 0, 0, 0,
+	7, 0, 6, 0, 3, 0, 0, 1, 9,
+	4, 7, 2, 0, 0, 0, 5, 6, 0,
+	9, 5, 0, 6, 0, 0, 3, 4, 2,
+	0, 3, 8, 0, 0, 4, 1, 0, 7,
+	8, 1, 7, 0, 0, 5, 0, 0, 6,
+	3, 0, 0, 7, 0, 0, 0, 0, 1,
+	0, 0, 0, 0, 9, 0, 0, 7, 0,
+}
 
 print_sudoku :: proc(sudoku: [81]int) {
     for val, i in sudoku {
@@ -153,53 +165,43 @@ top :: proc(s: ^stack) -> int{
     return s.data[s.size-1]
 }
 
-sudoku :: proc(pz: ^[81]int) -> [81]int {
-    ans: stack = {
-        data = pz^,
-        size = 0,
-    }
-    tp_ans := transpose(pz)
+dfs_sudoku :: proc(pz: ^[81]int, ans: ^stack, tp_ans: ^[81]int, push_num: int) -> (int, bool) {
+    push_num := push_num
     index := &ans.size
-    push_num := 1
-    for index^<81 {
-        if pz[index^] != 0 {
-            fmt.printfln("Push from puzzle: {}", pz[index^])
-            push(pz[index^], &ans)
-            continue
-        }
-        else if pz[index^] == 0 && push_num <= 9 {
-            // push until illegal
-            grid_id := index_to_grid_id[index^]
-            grid := get_grid_slice(grid_id, &ans.data)
-            tp_index_head := index^%9*9;
-            tp_index_tail := index^%9*9+9;
-            // fmt.printfln("tp line: {},{}", tp_index_head, tp_index_tail)
-            // fmt.println(ans.data[(index^/9)*9:(index^/9)*9+9])
-            // fmt.println(tp_ans[tp_index_head: tp_index_tail])
-            for push_num <= 9 {
-                if isValidInGrid(grid, push_num) &&
-                    isValidIn1D(ans.data[(index^/9)*9:(index^/9)*9+9], push_num) &&
-                    isValidIn1D(tp_ans[tp_index_head:tp_index_tail], push_num) {
-                    fmt.println("Pushing: ", push_num)
-                    push(push_num, &ans)
-                    push_num = 1 // reset for pushing to next slot
-                    break
-                }
-                push_num += 1
-            }
-        }
-        // pop until legal
-        for push_num > 9 {
-            for pz[index^-1] != 0 {
-                fmt.printfln("Pop from puzzle: {}, index: {}", top(&ans), index^)
-                _ = skip(&ans)
-            }
-            fmt.printfln("Pop from temp solution: {}, index: {}", top(&ans), index^)
-            push_num = pop(&ans) + 1
-        }
-        transpose(&ans.data, &tp_ans)
-        print_sudoku(ans.data)
-        fmt.printfln("")
+    if pz[index^] != 0 {
+        fmt.printfln("Push from puzzle: {}", pz[index^])
+        push(pz[index^], ans)
     }
-    return ans.data
+    else if pz[index^] == 0 && push_num <= 9 {
+        // push until illegal
+        grid_id := index_to_grid_id[index^]
+        grid := get_grid_slice(grid_id, &ans.data)
+        tp_index_head := index^%9*9;
+        tp_index_tail := index^%9*9+9;
+        for push_num <= 9 {
+            if isValidInGrid(grid, push_num) &&
+                isValidIn1D(ans.data[(index^/9)*9:(index^/9)*9+9], push_num) &&
+                isValidIn1D(tp_ans[tp_index_head:tp_index_tail], push_num) {
+                fmt.println("Pushing: ", push_num)
+                push(push_num, ans)
+                push_num = 1 // reset for pushing to next slot
+                break
+            }
+            push_num += 1
+        }
+    }
+    // pop until legal
+    for push_num > 9 {
+        for pz[index^-1] != 0 {
+            // fmt.printfln("Pop from puzzle: {}, index: {}",
+            //     top(ans), index^)
+            _ = skip(ans)
+        }
+        // fmt.printfln("Pop from temp solution: {}, index: {}",
+        //     top(ans), index^)
+        push_num = pop(ans) + 1
+    }
+    transpose(&ans.data, tp_ans)
+    print_sudoku(ans.data)
+    return push_num, (ans.size != 81)
 }

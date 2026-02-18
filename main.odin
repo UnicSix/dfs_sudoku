@@ -1,6 +1,5 @@
 package main
 
-import "core:fmt"
 import sdk "sudoku"
 
 puzzle1: [81]int = {
@@ -28,7 +27,8 @@ solution1: [81]int = {
 }
 
 main :: proc() {
-    sol := sdk.sudoku(&puzzle1)
-    fmt.println("Solution:")
-    sdk.print_sudoku(sol)
+    sdk.game()
+    // sol := sdk.sudoku(&puzzle1)
+    // fmt.println("Solution:")
+    // sdk.print_sudoku(sol)
 }
